@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>板南線新案追蹤｜江子翠・海山・土城</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --accent: #dc2626;
+      --accent-bg: #fef2f2;
+      --border: #e5e7eb;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+    header {
+      background: #111827;
+      color: #fff;
+      padding: 20px 16px;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    header h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 6px; }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: #d1d5db;
+    }
+
+    /* 快速直達連結區 */
+    .quick-bar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      margin-bottom: 16px;
+    }
+    .quick-bar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+    .quick-label { font-weight: 600; color: var(--muted); margin-right: 4px; }
+    .quick-link {
+      text-decoration: none;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+    .quick-link:hover { background: #dbeafe; }
+
+    /* 控制列 */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .count-pill {
+      font-size: 0.75rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.08);
+    }
+    .tab-btn.active .count-pill { background: rgba(255, 255, 255, 0.25); }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .search-input, .sort-select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      font-size: 0.9rem;
+    }
+    .search-input { flex: 1; min-width: 180px; }
+    .toggle-new {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      user-select: none;
+    }
+
+    /* 物件卡片網格 */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .badge-new { background: var(--accent-bg); color: var(--accent); border: 1px solid #fecaca; }
+    .badge-station { background: #e0f2fe; color: #0369a1; }
+    .badge-source { background: #f3f4f6; color: #374151; }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .price-main { font-size: 1.35rem; font-weight: 800; color: var(--accent); }
+    .price-unit { font-size: 0.85rem; color: var(--muted); }
+    .specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #4b5563;
+    }
+    .specs span {
+      background: #f9fafb;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid #f3f4f6;
+    }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid #f3f4f6;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .view-btn {
+      text-decoration: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 16px;
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px dashed var(--border);
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>江子翠・海山・土城 每日新案追蹤</h1>
+      <div class="meta-row">
+        <span id="lastUpdated">載入更新時間中...</span>
+        <span id="statusSummary"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 備援直達連結：隨時一鍵開啟各平台最新排序 -->
+  <div class="quick-bar">
+    <div class="container quick-bar-inner">
+      <span class="quick-label">各站最新直達：</span>
+      <a class="quick-link" target="_blank" rel="noopener" href="https://sale.591.com.tw/?shType=list&regionid=3&keywords=江子翠&order=posttime_desc">591 江子翠</a>
+      <a class="quick-link" target="_blank" rel="noopener" href="https://sale.591.com.tw/?shType=list&regionid=3&keywords=海山站&order=posttime_desc">591 海山站</a>
+      <a class="quick-link" target="_blank" rel="noopener" href="https://sale.591.com.tw/?shType=list&regionid=3&keywords=土城站&order=posttime_desc">591 土城站</a>
+      <a class="quick-link" target="_blank" rel="noopener" href="https://buy.yungching.com.tw/region/新北市-_c/?kw=江子翠&od=40">永慶 江子翠</a>
+      <a class="quick-link" target="_blank" rel="noopener" href="https://buy.yungching.com.tw/region/新北市-_c/?kw=海山&od=40">永慶 海山</a>
+      <a class="quick-link" target="_blank" rel="noopener" href="https://buy.yungching.com.tw/region/新北市-_c/?kw=土城&od=40">永慶 土城</a>
+    </div>
+  </div>
+
+  <main class="container">
+    <section class="controls">
+      <div class="tabs" id="stationTabs">
+        <button class="tab-btn active" data-station="all">全部 <span class="count-pill" id="cnt-all">0</span></button>
+        <button class="tab-btn" data-station="jiangzicui">江子翠站 <span class="count-pill" id="cnt-jiangzicui">0</span></button>
+        <button class="tab-btn" data-station="haishan">海山站 <span class="count-pill" id="cnt-haishan">0</span></button>
+        <button class="tab-btn" data-station="tucheng">土城站 <span class="count-pill" id="cnt-tucheng">0</span></button>
+      </div>
+
+      <div class="filter-row">
+        <label class="toggle-new">
+          <input type="checkbox" id="onlyNewToggle" />
+          只看今日新上架
+        </label>
+        <input type="text" id="searchInput" class="search-input" placeholder="搜尋社區名稱、路名或關鍵字..." />
+        <select id="sortSelect" class="sort-select">
+          <option value="newest">最新上架優先</option>
+          <option value="price_asc">總價：低到高</option>
+          <option value="price_desc">總價：高到低</option>
+          <option value="unit_asc">單價：低到高</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="grid" id="listingsGrid">
+      <div class="empty-state">資料載入中...</div>
+    </section>
+  </main>
+
+  <script>
+    let allListings = [];
+    let todayDate = "";
+    let currentStation = "all";
+
+    async function loadData() {
+      try {
+        // 加上時間戳避免瀏覽器快取舊資料
+        const res = await fetch(`./data/listings.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error("尚未產生 listings.json");
+        const data = await res.json();
+
+        allListings = data.listings || [];
+        todayDate = data.today || "";
+
+        document.getElementById("lastUpdated").textContent =
+          `最後更新：${data.last_updated || "尚未執行"}`;
+
+        const statuses = Object.values(data.source_status || {});
+        const okCount = statuses.filter(s => s === "ok").length;
+        if (statuses.length > 0) {
+          document.getElementById("statusSummary").textContent =
+            `｜來源狀態：${okCount}/${statuses.length} 正常`;
+        }
+
+        updateCounts();
+        render();
+      } catch (err) {
+        document.getElementById("lastUpdated").textContent = "尚未偵測到資料檔";
+        document.getElementById("listingsGrid").innerHTML = `
+          <div class="empty-state">
+            尚未找到 <code>data/listings.json</code>。<br/>
+            請先至 GitHub Actions 手動執行一次 <strong>Daily House Listing Scraper</strong>，完成後重新整理此頁面。
+          </div>`;
+      }
+    }
+
+    function updateCounts() {
+      const onlyNew = document.getElementById("onlyNewToggle").checked;
+      const base = onlyNew ? allListings.filter(i => i.first_seen === todayDate) : allListings;
+
+      document.getElementById("cnt-all").textContent = base.length;
+      ["jiangzicui", "haishan", "tucheng"].forEach(st => {
+        document.getElementById(`cnt-${st}`).textContent =
+          base.filter(i => i.station_id === st).length;
+      });
+    }
+
+    function render() {
+      const onlyNew = document.getElementById("onlyNewToggle").checked;
+      const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sortBy = document.getElementById("sortSelect").value;
+
+      let filtered = allListings.filter(item => {
+        if (currentStation !== "all" && item.station_id !== currentStation) return false;
+        if (onlyNew && item.first_seen !== todayDate) return false;
+        if (keyword) {
+          const hay = `${item.title} ${item.station_name} ${item.source} ${item.layout}`.toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortBy === "price_asc") return (a.total_price || 999999) - (b.total_price || 999999);
+        if (sortBy === "price_desc") return (b.total_price || 0) - (a.total_price || 0);
+        if (sortBy === "unit_asc") return (a.unit_price || 999999) - (b.unit_price || 999999);
+        return (b.first_seen || "").localeCompare(a.first_seen || "");
+      });
+
+      const grid = document.getElementById("listingsGrid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state">目前篩選條件下沒有符合的物件，可嘗試取消「只看今日新上架」或使用上方直達連結查看。</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const isNew = item.first_seen === todayDate;
+        const priceHtml = item.total_price ? `${item.total_price} 萬` : "洽詢";
+        const unitHtml = item.unit_price ? `約 ${item.unit_price} 萬/坪` : "";
+        const specs = [
+          item.area ? `${item.area} 坪` : "",
+          item.layout || "",
+          item.age !== null && item.age !== undefined ? `屋齡 ${item.age} 年` : "",
+          item.floor || ""
+        ].filter(Boolean);
+
+        return `
+          <article class="card">
+            <div>
+              <div class="badges">
+                ${isNew ? '<span class="badge badge-new">今日新上架</span>' : ''}
+                <span class="badge badge-station">${item.station_name}</span>
+                <span class="badge badge-source">${item.source}</span>
+              </div>
+              <div class="card-title" title="${item.title}">${item.title}</div>
+              <div class="price-row">
+                <span class="price-main">${priceHtml}</span>
+                <span class="price-unit">${unitHtml}</span>
+              </div>
+              <div class="specs">
+                ${specs.map(s => `<span>${s}</span>`).join("")}
+              </div>
+            </div>
+            <div class="card-footer">
+              <span>首次收錄：${item.first_seen || "-"}</span>
+              <a class="view-btn" href="${item.url}" target="_blank" rel="noopener">查看詳情</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("stationTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentStation = btn.dataset.station;
+      render();
+    });
+
+    document.getElementById("onlyNewToggle").addEventListener("change", () => {
+      updateCounts();
+      render();
+    });
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("sortSelect").addEventListener("change", render);
+
+    loadData();
+  </script>
+</body>
+</html>
